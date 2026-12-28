@@ -2,6 +2,7 @@
 # sources get added here as they are written.
 add_library(compiler_core
   version.cpp
+  lexer/lexer.cpp
 )
 target_include_directories(compiler_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(compiler_core PRIVATE -Wall -Wextra -Wpedantic)
