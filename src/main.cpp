@@ -2,7 +2,8 @@
 
 #include "version.h"
 
-int main() {
-  std::cout << "compiler " << compiler::version() << '\n';
+int main()
+{
+  std::cout << "grapeX " << compiler::version() << '\n';
   return 0;
 }
