@@ -20,11 +20,32 @@ namespace compiler
         error
     };
 
+    // Where a token sits in the source, as character offsets.
+    // It covers [start, end): start is included, end is not.
+    //
+    //   source:  "2 + 11"
+    //             012345
+    //   "11" ->  {start: 4, end: 6}
+    struct source_span
+    {
+        std::size_t start;
+        std::size_t end;
+
+        std::size_t length() const { return end - start; }
+
+        // The characters this span covers. Needs the same source the
+        // lexer read, because a span only stores offsets, not text.
+        std::string_view text_in(std::string_view source) const
+        {
+            return source.substr(start, length());
+        }
+    };
+
     struct token
     {
-        token_type kind;       // what category it is: plus, integer, ...
-        std::string_view text; // the exact characters, e.g. "11" or "+"
-        std::size_t line;      // where it starts, counting from 1
+        token_type kind;  // what category it is: plus, integer, ...
+        source_span span; // where its characters are in the source
+        std::size_t line; // where it starts, counting from 1
         std::size_t column;
     };
 } // namespace compiler

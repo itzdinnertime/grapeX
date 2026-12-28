@@ -6,10 +6,13 @@
 // and returns it.
 //
 // Example for "2 + 11":
-//   next_token() -> {integer, "2",  1:1}
-//   next_token() -> {plus,    "+",  1:3}
-//   next_token() -> {integer, "11", 1:5}
-//   next_token() -> {eof,     "",   1:7}   (and eof forever after)
+//   next_token() -> {integer, span [0, 1), 1:1}   "2"
+//   next_token() -> {plus,    span [2, 3), 1:3}   "+"
+//   next_token() -> {integer, span [4, 6), 1:5}   "11"
+//   next_token() -> {eof,     span [6, 6), 1:7}   empty (and eof forever after)
+//
+// A token stores offsets, not text. Use tok.span.text_in(source) to get
+// the characters back.
 //
 // Reading order for newcomers: next_token() first, then the small helpers
 // below it (peek, advance, at_end, skip_whitespace, read_integer, make_token).
@@ -141,8 +144,8 @@ namespace compiler
 
     // Called when the cursor is on a digit. Keeps going while there are more
     // digits, so "11" becomes one token instead of two.
-    // The token keeps the digits as text; converting "11" to the number 11
-    // is a later stage's job.
+    // The token only records where the digits are; converting "11" to the
+    // number 11 is a later stage's job.
     token lexer::read_integer()
     {
         const std::size_t start = position_;
@@ -159,20 +162,20 @@ namespace compiler
         return make_token(token_type::integer, start, start_line, start_column);
     }
 
-    // Package a finished token. Its text is everything from start up to
-    // the cursor:
+    // Package a finished token. Its span runs from start up to the cursor:
     //
     //   source_:  2   +   1 1
     //                     ^   ^
-    //                 start   position_   -> text is "11"
+    //                 start   position_   -> span [4, 6), text "11"
     //
-    // substr on a string_view makes another view, not a copy.
+    // Only the two offsets are stored, so the token stays valid even after
+    // the source string is gone.
     token lexer::make_token(token_type kind, std::size_t start,
                             std::size_t start_line, std::size_t start_column) const
     {
         return token{
             kind,
-            source_.substr(start, position_ - start),
+            source_span{start, position_},
             start_line,
             start_column,
         };
