@@ -175,3 +175,29 @@ TEST(Lexer, FullExpression)
 
     EXPECT_EQ(kinds_of(expression), expected);
 } // FullExpression
+
+// Check the multidigit input
+TEST(Lexer, MultiDigitInteger)
+{
+    const std::string_view source = "123 45";
+    lexer lex{source};
+
+    const token first = lex.next_token();
+    EXPECT_EQ(first.kind, token_type::integer);
+    EXPECT_EQ(first.span.text_in(source), "123");
+    EXPECT_EQ(first.span.start, 0u);
+    EXPECT_EQ(first.span.end, 3u);
+    EXPECT_EQ(first.location.line, 1u);
+    EXPECT_EQ(first.location.column, 1u);
+
+    const token second = lex.next_token();
+    EXPECT_EQ(second.kind, token_type::integer);
+    EXPECT_EQ(second.span.text_in(source), "45");
+    EXPECT_EQ(second.span.start, 4u);
+    EXPECT_EQ(second.span.end, 6u);
+    EXPECT_EQ(second.location.line, 1u);
+    EXPECT_EQ(second.location.column, 5u);
+
+    const token last = lex.next_token();
+    EXPECT_EQ(last.kind, token_type::eof);
+} // MultiDigitInteger
