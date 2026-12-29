@@ -1,7 +1,6 @@
 # compiler_core: everything except main(). Lexer, parser and evaluator
 # sources get added here as they are written.
 add_library(compiler_core
-  version.cpp
   lexer/lexer.cpp
 )
 target_include_directories(compiler_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

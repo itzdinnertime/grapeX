@@ -8,7 +8,6 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_executable(compiler_tests
-  sanity_test.cpp
   lexer_test.cpp
 )
 target_link_libraries(compiler_tests PRIVATE compiler_core GTest::gtest_main)

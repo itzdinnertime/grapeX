@@ -1,9 +1,7 @@
 #include <iostream>
 
-#include "version.h"
-
 int main()
 {
-  std::cout << "grapeX " << compiler::version() << '\n';
+  std::cout << "grapeX " << '\n';
   return 0;
 }
