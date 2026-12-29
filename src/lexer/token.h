@@ -8,16 +8,16 @@ namespace compiler
 
     enum class token_type
     {
-        plus,
-        minus,
-        multiply,
-        divide,
-        left_paren,
-        right_paren,
-        modulus,
-        integer,
-        eof,
-        error
+        plus,        // +
+        minus,       // -
+        multiply,    // *
+        divide,      // /
+        left_paren,  // (
+        right_paren, // )
+        modulus,     // %
+        integer,     // integer "3"
+        eof,         // end of file
+        error        // ex: @
     };
 
     // Where a token sits in the source, as character offsets.

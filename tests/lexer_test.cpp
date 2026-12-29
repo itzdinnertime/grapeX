@@ -1,3 +1,8 @@
+// Tests for the lexer.
+//
+// span:      counts from 0, end is one past the last character
+// location:  line and column, both count from 1
+
 #include <gtest/gtest.h>
 
 #include <cstddef>
@@ -37,8 +42,7 @@ namespace
     }
 } // namespace
 
-// Sample test: a single integer, then eof.
-// Checks every field of the token, so it shows the whole token API.
+// One number, then eof.
 TEST(Lexer, SingleIntegerThenEof)
 {
     // Keep the source in a variable: text_in() needs the same string.
@@ -61,7 +65,7 @@ TEST(Lexer, SingleIntegerThenEof)
     EXPECT_EQ(end.location.column, 3u);
 } // SingleIntegerThenEof
 
-// Empty input gives a single eof token
+// Empty input gives eof, and eof keeps coming back.
 TEST(Lexer, EmptyInput)
 {
     const std::string_view source = "";
@@ -79,7 +83,7 @@ TEST(Lexer, EmptyInput)
     EXPECT_EQ(again.kind, token_type::eof);
 } // EmptyInput
 
-// Whitespaces are ignored
+// Spaces are skipped, but still move the positions.
 TEST(Lexer, WhitespaceIgnored)
 {
     const std::string_view compact = "2+3";
@@ -87,9 +91,10 @@ TEST(Lexer, WhitespaceIgnored)
     lexer compact_lex{compact};
     lexer spaced_lex{spaced};
 
-    // Same sequence of kinds, whether or not there are spaces.
+    // Same kinds with or without spaces.
     EXPECT_EQ(kinds_of(compact), kinds_of(spaced));
 
+    // "2+3"
     const token c2 = compact_lex.next_token();
     EXPECT_EQ(c2.kind, token_type::integer);
     EXPECT_EQ(c2.span.text_in(compact), "2");
@@ -114,6 +119,7 @@ TEST(Lexer, WhitespaceIgnored)
     EXPECT_EQ(c3.location.line, 1u);
     EXPECT_EQ(c3.location.column, 3u);
 
+    // "2 + 3": the spaces push + and 3 to the right.
     const token s2 = spaced_lex.next_token();
     EXPECT_EQ(s2.kind, token_type::integer);
     EXPECT_EQ(s2.span.text_in(spaced), "2");
@@ -139,7 +145,7 @@ TEST(Lexer, WhitespaceIgnored)
     EXPECT_EQ(s3.location.column, 5u);
 } // WhitespaceIgnored
 
-// Expect every kind of operator
+// Every operator, one token each.
 TEST(Lexer, EveryOperator)
 {
     const std::vector<token_type> expected{
@@ -155,28 +161,28 @@ TEST(Lexer, EveryOperator)
     EXPECT_EQ(kinds_of("+-*/%()"), expected);
 } // EveryOperator
 
-// Check the full expression given
+// The milestone 1 expression.
 TEST(Lexer, FullExpression)
 {
     const std::string_view expression = "2 + 3 * (4 - 1)";
 
     const std::vector<token_type> expected{
-        token_type::integer,
-        token_type::plus,
-        token_type::integer,
-        token_type::multiply,
-        token_type::left_paren,
-        token_type::integer,
-        token_type::minus,
-        token_type::integer,
-        token_type::right_paren,
+        token_type::integer,     // 2
+        token_type::plus,        // +
+        token_type::integer,     // 3
+        token_type::multiply,    // *
+        token_type::left_paren,  // (
+        token_type::integer,     // 4
+        token_type::minus,       // -
+        token_type::integer,     // 1
+        token_type::right_paren, // )
         token_type::eof,
     };
 
     EXPECT_EQ(kinds_of(expression), expected);
 } // FullExpression
 
-// Check the multidigit input
+// A number with several digits is one token.
 TEST(Lexer, MultiDigitInteger)
 {
     const std::string_view source = "123 45";
@@ -202,12 +208,11 @@ TEST(Lexer, MultiDigitInteger)
     EXPECT_EQ(last.kind, token_type::eof);
 } // MultiDigitInteger
 
-// An unknown character becomes an error token, and lexing carries on after it
+// An unknown character becomes an error token, and lexing carries on.
 TEST(Lexer, UnknownCharacterIsError)
 {
     const std::string_view source = "2 @ 3";
 
-    // The sequence: the @ is an error token, and the 3 is still lexed.
     const std::vector<token_type> expected{
         token_type::integer,
         token_type::error,
@@ -216,7 +221,7 @@ TEST(Lexer, UnknownCharacterIsError)
     };
     EXPECT_EQ(kinds_of(source), expected);
 
-    // The error token points at the @, so an error message can say where it was.
+    // Where the @ is.
     lexer lex{source};
     lex.next_token(); // skip the 2
     const token bad = lex.next_token();
@@ -228,13 +233,9 @@ TEST(Lexer, UnknownCharacterIsError)
     EXPECT_EQ(bad.location.column, 3u);
 } // UnknownCharacterIsError
 
-// A newline moves to the next line and resets the column to 1
+// A newline moves to the next line and resets the column.
 TEST(Lexer, LocationAcrossNewline)
 {
-    // Line 2 starts with two spaces, so 42 begins at column 3.
-    //
-    //   offset:  0  1   2  3  4  5
-    //   char:    1  \n  _  _  4  2
     const std::string_view source = "1\n  42";
     lexer lex{source};
 
@@ -247,7 +248,7 @@ TEST(Lexer, LocationAcrossNewline)
     const token forty_two = lex.next_token();
     EXPECT_EQ(forty_two.kind, token_type::integer);
     EXPECT_EQ(forty_two.span.text_in(source), "42");
-    EXPECT_EQ(forty_two.span.start, 4u); // offsets count the \n as a character
+    EXPECT_EQ(forty_two.span.start, 4u); // the \n counts as a character
     EXPECT_EQ(forty_two.span.end, 6u);
     EXPECT_EQ(forty_two.location.line, 2u);
     EXPECT_EQ(forty_two.location.column, 3u);
