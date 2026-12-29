@@ -201,3 +201,29 @@ TEST(Lexer, MultiDigitInteger)
     const token last = lex.next_token();
     EXPECT_EQ(last.kind, token_type::eof);
 } // MultiDigitInteger
+
+// An unknown character becomes an error token, and lexing carries on after it
+TEST(Lexer, UnknownCharacterIsError)
+{
+    const std::string_view source = "2 @ 3";
+
+    // The sequence: the @ is an error token, and the 3 is still lexed.
+    const std::vector<token_type> expected{
+        token_type::integer,
+        token_type::error,
+        token_type::integer,
+        token_type::eof,
+    };
+    EXPECT_EQ(kinds_of(source), expected);
+
+    // The error token points at the @, so an error message can say where it was.
+    lexer lex{source};
+    lex.next_token(); // skip the 2
+    const token bad = lex.next_token();
+    EXPECT_EQ(bad.kind, token_type::error);
+    EXPECT_EQ(bad.span.text_in(source), "@");
+    EXPECT_EQ(bad.span.start, 2u);
+    EXPECT_EQ(bad.span.end, 3u);
+    EXPECT_EQ(bad.location.line, 1u);
+    EXPECT_EQ(bad.location.column, 3u);
+} // UnknownCharacterIsError
