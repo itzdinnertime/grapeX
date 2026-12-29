@@ -138,3 +138,19 @@ TEST(Lexer, WhitespaceIgnored)
     EXPECT_EQ(s3.location.line, 1u);
     EXPECT_EQ(s3.location.column, 5u);
 } // WhitespaceIgnored
+
+// Expect every kind of operator
+TEST(Lexer, EveryOperator)
+{
+    const std::vector<token_type> expected{
+        token_type::plus,
+        token_type::minus,
+        token_type::multiply,
+        token_type::divide,
+        token_type::modulus,
+        token_type::left_paren,
+        token_type::right_paren,
+        token_type::eof};
+
+    EXPECT_EQ(kinds_of("+-*/%()"), expected);
+}
