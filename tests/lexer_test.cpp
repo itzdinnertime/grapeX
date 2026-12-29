@@ -153,4 +153,25 @@ TEST(Lexer, EveryOperator)
         token_type::eof};
 
     EXPECT_EQ(kinds_of("+-*/%()"), expected);
-}
+} // EveryOperator
+
+// Check the full expression given
+TEST(Lexer, FullExpression)
+{
+    const std::string_view expression = "2 + 3 * (4 - 1)";
+
+    const std::vector<token_type> expected{
+        token_type::integer,
+        token_type::plus,
+        token_type::integer,
+        token_type::multiply,
+        token_type::left_paren,
+        token_type::integer,
+        token_type::minus,
+        token_type::integer,
+        token_type::right_paren,
+        token_type::eof,
+    };
+
+    EXPECT_EQ(kinds_of(expression), expected);
+} // FullExpression
