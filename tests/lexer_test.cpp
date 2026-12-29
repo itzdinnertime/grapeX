@@ -47,5 +47,62 @@ TEST(Lexer, EmptyInput)
     EXPECT_EQ(end.location.column, 1u);
 
     const token again = lex.next_token();
-    EXPECT_EQ(end.kind, token_type::eof);
+    EXPECT_EQ(again.kind, token_type::eof);
+}
+
+// Whitespaces are ignored
+TEST(Lexer, WhitespaceIgnored)
+{
+    const std::string_view compact = "2+3";
+    const std::string_view spaced = "2 + 3";
+    lexer compact_lex{compact};
+    lexer spaced_lex{spaced};
+
+    const token c2 = compact_lex.next_token();
+    EXPECT_EQ(c2.kind, token_type::integer);
+    EXPECT_EQ(c2.span.text_in(compact), "2");
+    EXPECT_EQ(c2.span.start, 0u);
+    EXPECT_EQ(c2.span.end, 1u);
+    EXPECT_EQ(c2.location.line, 1u);
+    EXPECT_EQ(c2.location.column, 1u);
+
+    const token cplus = compact_lex.next_token();
+    EXPECT_EQ(cplus.kind, token_type::plus);
+    EXPECT_EQ(cplus.span.text_in(compact), "+");
+    EXPECT_EQ(cplus.span.start, 1u);
+    EXPECT_EQ(cplus.span.end, 2u);
+    EXPECT_EQ(cplus.location.line, 1u);
+    EXPECT_EQ(cplus.location.column, 2u);
+
+    const token c3 = compact_lex.next_token();
+    EXPECT_EQ(c3.kind, token_type::integer);
+    EXPECT_EQ(c3.span.text_in(compact), "3");
+    EXPECT_EQ(c3.span.start, 2u);
+    EXPECT_EQ(c3.span.end, 3u);
+    EXPECT_EQ(c3.location.line, 1u);
+    EXPECT_EQ(c3.location.column, 3u);
+
+    const token s2 = spaced_lex.next_token();
+    EXPECT_EQ(s2.kind, token_type::integer);
+    EXPECT_EQ(s2.span.text_in(spaced), "2");
+    EXPECT_EQ(s2.span.start, 0u);
+    EXPECT_EQ(s2.span.end, 1u);
+    EXPECT_EQ(s2.location.line, 1u);
+    EXPECT_EQ(s2.location.column, 1u);
+
+    const token splus = spaced_lex.next_token();
+    EXPECT_EQ(splus.kind, token_type::plus);
+    EXPECT_EQ(splus.span.text_in(spaced), "+");
+    EXPECT_EQ(splus.span.start, 2u);
+    EXPECT_EQ(splus.span.end, 3u);
+    EXPECT_EQ(splus.location.line, 1u);
+    EXPECT_EQ(splus.location.column, 3u);
+
+    const token s3 = spaced_lex.next_token();
+    EXPECT_EQ(s3.kind, token_type::integer);
+    EXPECT_EQ(s3.span.text_in(spaced), "3");
+    EXPECT_EQ(s3.span.start, 4u);
+    EXPECT_EQ(s3.span.end, 5u);
+    EXPECT_EQ(s3.location.line, 1u);
+    EXPECT_EQ(s3.location.column, 5u);
 }
