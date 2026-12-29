@@ -1,12 +1,41 @@
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <string_view>
+#include <vector>
 
 #include "lexer/lexer.h"
 
 using compiler::lexer;
 using compiler::token;
 using compiler::token_type;
+
+namespace
+{
+    // Lexes the whole source and returns the kind of every token,
+    // including the final eof.
+    //   kinds_of("2+3") -> {integer, plus, integer, eof}
+    std::vector<token_type> kinds_of(std::string_view source)
+    {
+        // Safety limit: if the lexer had a bug and never returned eof,
+        // the test fails instead of hanging forever.
+        constexpr std::size_t max_tokens = 1000;
+
+        lexer lex{source};
+        std::vector<token_type> kinds;
+
+        while (kinds.size() < max_tokens)
+        {
+            const token tok = lex.next_token();
+            kinds.push_back(tok.kind); // add first, so eof is included
+            if (tok.kind == token_type::eof)
+            {
+                break;
+            }
+        }
+        return kinds;
+    }
+} // namespace
 
 // Sample test: a single integer, then eof.
 // Checks every field of the token, so it shows the whole token API.
@@ -30,7 +59,7 @@ TEST(Lexer, SingleIntegerThenEof)
     EXPECT_EQ(end.kind, token_type::eof);
     EXPECT_EQ(end.span.length(), 0u);
     EXPECT_EQ(end.location.column, 3u);
-}
+} // SingleIntegerThenEof
 
 // Empty input gives a single eof token
 TEST(Lexer, EmptyInput)
@@ -48,7 +77,7 @@ TEST(Lexer, EmptyInput)
 
     const token again = lex.next_token();
     EXPECT_EQ(again.kind, token_type::eof);
-}
+} // EmptyInput
 
 // Whitespaces are ignored
 TEST(Lexer, WhitespaceIgnored)
@@ -57,6 +86,9 @@ TEST(Lexer, WhitespaceIgnored)
     const std::string_view spaced = "2 + 3";
     lexer compact_lex{compact};
     lexer spaced_lex{spaced};
+
+    // Same sequence of kinds, whether or not there are spaces.
+    EXPECT_EQ(kinds_of(compact), kinds_of(spaced));
 
     const token c2 = compact_lex.next_token();
     EXPECT_EQ(c2.kind, token_type::integer);
@@ -105,4 +137,4 @@ TEST(Lexer, WhitespaceIgnored)
     EXPECT_EQ(s3.span.end, 5u);
     EXPECT_EQ(s3.location.line, 1u);
     EXPECT_EQ(s3.location.column, 5u);
-}
+} // WhitespaceIgnored
