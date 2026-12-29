@@ -34,7 +34,7 @@ namespace compiler
 
         // Builds a token from source_[start, position_).
         token make_token(token_type kind, std::size_t start,
-                         std::size_t start_line, std::size_t start_column) const;
+                         source_location start_location) const;
 
         std::string_view source_;
         std::size_t position_ = 0; // index of the next character to read

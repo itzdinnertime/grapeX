@@ -56,13 +56,12 @@ namespace compiler
         // 2. Remember where this token starts. By the time we build the token
         //    the cursor will have moved past it, so we must save these now.
         const std::size_t start = position_;
-        const std::size_t start_line = line_;
-        const std::size_t start_column = column_;
+        const source_location start_location{line_, column_};
 
         // 3. Out of input: return eof. Calling again keeps returning eof.
         if (at_end())
         {
-            return make_token(token_type::eof, start, start_line, start_column);
+            return make_token(token_type::eof, start, start_location);
         }
 
         // 4. Numbers can be several characters long, so a helper reads them.
@@ -78,23 +77,23 @@ namespace compiler
         switch (c)
         {
         case '+':
-            return make_token(token_type::plus, start, start_line, start_column);
+            return make_token(token_type::plus, start, start_location);
         case '-':
-            return make_token(token_type::minus, start, start_line, start_column);
+            return make_token(token_type::minus, start, start_location);
         case '*':
-            return make_token(token_type::multiply, start, start_line, start_column);
+            return make_token(token_type::multiply, start, start_location);
         case '/':
-            return make_token(token_type::divide, start, start_line, start_column);
+            return make_token(token_type::divide, start, start_location);
         case '%':
-            return make_token(token_type::modulus, start, start_line, start_column);
+            return make_token(token_type::modulus, start, start_location);
         case '(':
-            return make_token(token_type::left_paren, start, start_line, start_column);
+            return make_token(token_type::left_paren, start, start_location);
         case ')':
-            return make_token(token_type::right_paren, start, start_line, start_column);
+            return make_token(token_type::right_paren, start, start_location);
         default:
             // Unknown character such as '@'. Report it as an error token
             // instead of throwing, so the parser can print a good message.
-            return make_token(token_type::error, start, start_line, start_column);
+            return make_token(token_type::error, start, start_location);
         }
     }
 
@@ -149,8 +148,7 @@ namespace compiler
     token lexer::read_integer()
     {
         const std::size_t start = position_;
-        const std::size_t start_line = line_;
-        const std::size_t start_column = column_;
+        const source_location start_location{line_, column_};
 
         // peek() returns '\0' at the end, which is not a digit,
         // so this loop also stops at the end of the input.
@@ -159,7 +157,7 @@ namespace compiler
             advance();
         }
 
-        return make_token(token_type::integer, start, start_line, start_column);
+        return make_token(token_type::integer, start, start_location);
     }
 
     // Package a finished token. Its span runs from start up to the cursor:
@@ -171,13 +169,12 @@ namespace compiler
     // Only the two offsets are stored, so the token stays valid even after
     // the source string is gone.
     token lexer::make_token(token_type kind, std::size_t start,
-                            std::size_t start_line, std::size_t start_column) const
+                            source_location start_location) const
     {
         return token{
             kind,
             source_span{start, position_},
-            start_line,
-            start_column,
+            start_location,
         };
     }
 } // namespace compiler

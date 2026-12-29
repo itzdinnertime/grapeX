@@ -41,11 +41,18 @@ namespace compiler
         }
     };
 
+    // A human-readable position, for error messages like "line 2, column 5".
+    // Both count from 1.
+    struct source_location
+    {
+        std::size_t line;
+        std::size_t column;
+    };
+
     struct token
     {
-        token_type kind;  // what category it is: plus, integer, ...
-        source_span span; // where its characters are in the source
-        std::size_t line; // where it starts, counting from 1
-        std::size_t column;
+        token_type kind;          // what category it is: plus, integer, ...
+        source_span span;         // where its characters are in the source
+        source_location location; // line and column where it starts
     };
 } // namespace compiler
