@@ -227,3 +227,32 @@ TEST(Lexer, UnknownCharacterIsError)
     EXPECT_EQ(bad.location.line, 1u);
     EXPECT_EQ(bad.location.column, 3u);
 } // UnknownCharacterIsError
+
+// A newline moves to the next line and resets the column to 1
+TEST(Lexer, LocationAcrossNewline)
+{
+    // Line 2 starts with two spaces, so 42 begins at column 3.
+    //
+    //   offset:  0  1   2  3  4  5
+    //   char:    1  \n  _  _  4  2
+    const std::string_view source = "1\n  42";
+    lexer lex{source};
+
+    const token one = lex.next_token();
+    EXPECT_EQ(one.kind, token_type::integer);
+    EXPECT_EQ(one.span.text_in(source), "1");
+    EXPECT_EQ(one.location.line, 1u);
+    EXPECT_EQ(one.location.column, 1u);
+
+    const token forty_two = lex.next_token();
+    EXPECT_EQ(forty_two.kind, token_type::integer);
+    EXPECT_EQ(forty_two.span.text_in(source), "42");
+    EXPECT_EQ(forty_two.span.start, 4u); // offsets count the \n as a character
+    EXPECT_EQ(forty_two.span.end, 6u);
+    EXPECT_EQ(forty_two.location.line, 2u);
+    EXPECT_EQ(forty_two.location.column, 3u);
+
+    const token last = lex.next_token();
+    EXPECT_EQ(last.kind, token_type::eof);
+    EXPECT_EQ(last.location.line, 2u);
+} // LocationAcrossNewline
