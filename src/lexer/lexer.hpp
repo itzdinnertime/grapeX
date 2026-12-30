@@ -1,6 +1,6 @@
 #pragma once
 
-#include "token.h"
+#include "token.hpp"
 
 #include <cstddef>
 #include <string_view>

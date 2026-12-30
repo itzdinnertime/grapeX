@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-#include "lexer/lexer.h"
+#include "lexer/lexer.hpp"
 
 using compiler::lexer;
 using compiler::token;

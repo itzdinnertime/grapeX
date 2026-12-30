@@ -17,7 +17,7 @@
 // Reading order for newcomers: next_token() first, then the small helpers
 // below it (peek, advance, at_end, skip_whitespace, read_integer, make_token).
 
-#include "lexer.h"
+#include "lexer.hpp"
 
 #include <cctype>
 
@@ -41,7 +41,7 @@ namespace compiler
     } // namespace
 
     // Only stores the text. position_, line_ and column_ already have their
-    // starting values (0, 1, 1) from lexer.h.
+    // starting values (0, 1, 1) from lexer.hpp.
     lexer::lexer(std::string_view source)
         : source_(source)
     {

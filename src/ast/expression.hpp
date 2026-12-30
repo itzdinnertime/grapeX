@@ -3,7 +3,7 @@
 #include <memory>
 #include <variant>
 
-#include "lexer/token.h"
+#include "lexer/token.hpp"
 
 namespace compiler
 {
