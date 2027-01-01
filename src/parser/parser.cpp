@@ -26,4 +26,12 @@ namespace compiler
 
         return false;
     }
+
+    void parser::expect(token_type kind, const std::string &message)
+    {
+        if (match(kind) == false)
+        {
+            throw parse_error(message, current_.location);
+        }
+    }
 }
