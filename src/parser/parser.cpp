@@ -73,4 +73,41 @@ namespace compiler
 
         throw parse_error("expected a number or '('", current_.location);
     }
+
+    std::unique_ptr<expression> parser::parse_term()
+    {
+        auto left = parse_factor();
+
+        while (current_.kind == token_type::multiply || current_.kind == token_type::divide || current_.kind == token_type::modulus)
+        {
+            binary_operator op;
+
+            if (current_.kind == token_type::multiply)
+            {
+                op = binary_operator::multiply;
+            }
+
+            else if (current_.kind == token_type::divide)
+            {
+                op = binary_operator::divide;
+            }
+
+            else
+            {
+                op = binary_operator::modulus;
+            }
+
+            advance();
+
+            auto right = parse_factor();
+
+            auto node = std::make_unique<expression>();
+
+            node->node = binary_expression{op, std::move(left), std::move(right)};
+
+            left = std::move(node);
+        }
+
+        return left;
+    }
 }

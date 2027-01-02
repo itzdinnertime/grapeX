@@ -44,8 +44,6 @@ namespace compiler
 
         bool match(token_type kind);
 
-        // Step past a token of this kind, or throw parse_error with
-        // `message` if it isn't there.
         void expect(token_type kind, const std::string &message);
 
         std::string_view source_;
